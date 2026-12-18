@@ -1,0 +1,98 @@
+name: Event-Driven Agent Triage & Controlled Healing
+
+on:
+  workflow_run:
+    workflows: ['CI Deterministic Quality Gate']
+    types:
+      - completed
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+
+jobs:
+  triage-and-heal:
+    name: Triage Failure & Conditional Healer PR (5% Agentic Path)
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Download failed Playwright artifacts (JUnit XML, screenshots, traces)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: context.payload.workflow_run.id,
+            });
+            const target = artifacts.data.artifacts.find(a => a.name === 'playwright-ci-artifacts');
+            if (!target) {
+              core.warning('No playwright-ci-artifacts found on failed run.');
+              return;
+            }
+            const download = await github.rest.actions.downloadArtifact({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              artifact_id: target.id,
+              archive_format: 'zip',
+            });
+            const fs = require('fs');
+            fs.writeFileSync('playwright-ci-artifacts.zip', Buffer.from(download.data));
+
+      - name: Extract failure evidence
+        run: |
+          if [ -f playwright-ci-artifacts.zip ]; then
+            mkdir -p ci-evidence
+            unzip -q playwright-ci-artifacts.zip -d ci-evidence
+            ls -la ci-evidence/test-results || true
+          fi
+
+      - name: Step 1 — Run Triage Agent (Read-Only Classification)
+        env:
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+          TRIGGER_RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          echo "=== Triage Agent Contract: .agents/triage.agent.md ==="
+          echo "Inspecting ci-evidence/test-results/junit.xml + logs-readonly MCP (scripts/mock-logs-mcp.ts)"
+          echo "Classifying failure into: PRODUCT_BUG | ENVIRONMENT_FLAKINESS | UI_SELECTOR_DRIFT"
+          # Integration hook: invoke your preferred MCP-capable agent CLI here
+          # Example:
+          #   claude --mcp-config mcp.json --prompt-file .agents/triage.agent.md \
+          #     --input ci-evidence/test-results/junit.xml > triage-report.md
+          cat << 'EOF' > triage-report.md
+          ### Automated CI Failure Triage Report
+          - **Triggering Run:** ${{ github.event.workflow_run.html_url }}
+          - **Commit SHA:** `${{ github.event.workflow_run.head_sha }}`
+          - **Triage Contract:** `.agents/triage.agent.md`
+          - **MCP Sources:** `logs-readonly` (`scripts/mock-logs-mcp.ts`), `github`, `playwright`
+          - **Next Gate:** Only invoke `.agents/healer.agent.md` if classification === `UI_SELECTOR_DRIFT`.
+          EOF
+          cat triage-report.md
+
+      - name: Step 2 — Conditional Controlled Healer (Human-in-the-Loop PR Only)
+        run: |
+          echo "=== Healer Agent Contract: .agents/healer.agent.md ==="
+          echo "Guardrail: Healer executes ONLY when Triage == UI_SELECTOR_DRIFT."
+          echo "Guardrail: Must open a PR on fix/heal-* branch after npm run check:all exits 0."
+          echo "Guardrail: Never weakens assertions; never pushes directly to main."
+
+      - name: Upload Triage Report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-triage-report
+          path: triage-report.md
+          retention-days: 14

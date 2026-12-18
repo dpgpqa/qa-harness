@@ -1,0 +1,43 @@
+{
+  "name": "senior-qa-harness",
+  "version": "1.0.0",
+  "description": "Hybrid QA Harness Architecture: 95% deterministic Playwright CI/CD + 5% event-driven multi-agent orchestration via MCP",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:seed": "playwright test tests/seed.spec.ts",
+    "test:e2e": "playwright test tests/e2e/",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "eval:tests": "tsx src/evals/test-quality.eval.ts",
+    "mcp:logs": "tsx scripts/mock-logs-mcp.ts",
+    "check:all": "npm run typecheck && npm run lint && npm run eval:tests && npm test"
+  },
+  "keywords": [
+    "playwright",
+    "qa-automation",
+    "harness-engineering",
+    "mcp",
+    "multi-agent",
+    "typescript",
+    "testing"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@playwright/test": "^1.50.1",
+    "@types/node": "^22.10.5",
+    "dotenv": "^16.4.7",
+    "eslint": "^9.18.0",
+    "eslint-plugin-playwright": "^2.1.1",
+    "globals": "^15.14.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0"
+  }
+}

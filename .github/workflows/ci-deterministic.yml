@@ -1,0 +1,58 @@
+name: CI Deterministic Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-deterministic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-qa:
+    name: Lint, Test Evals & Playwright E2E (0 LLM Calls)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint & Playwright anti-pattern lint
+        run: npm run lint
+
+      - name: Deterministic AI Test Quality Eval
+        run: npm run eval:tests
+
+      - name: Execute Playwright Deterministic Suite
+        run: npm test
+        env:
+          CI: 'true'
+          BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+
+      - name: Upload Playwright HTML Report, JUnit XML & Failure Traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-ci-artifacts
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

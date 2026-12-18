@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "description": "Live browser exploration, accessibility tree snapshots, and DOM inspection for Planner and Healer agents."
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      },
+      "description": "Read PR diffs, inspect failed workflow runs, post Triage reports, and open controlled Healer PRs (never push to main)."
+    },
+    "logs-readonly": {
+      "command": "npx",
+      "args": ["tsx", "scripts/mock-logs-mcp.ts"],
+      "description": "Strictly read-only MCP server exposing recent SUT application logs and health telemetry for Triage root-cause classification."
+    }
+  }
+}
