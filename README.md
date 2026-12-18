@@ -81,21 +81,73 @@ senior-qa-harness/
 ├── eslint.config.mjs               # Strict eslint-plugin-playwright anti-antipattern rules
 ├── .agents/                        # Role contracts & boundaries for all 4 agents
 ├── specs/
-│   └── checkout-e2e.plan.md        # Structured test plan (happy, negative & locked-user paths)
+│   ├── checkout-e2e.plan.md        # Structured checkout plan (happy, negative & locked-user)
+│   └── catalog-cart-security.plan.md # Real-world sorting, cart math & access control plan
 ├── src/
 │   ├── fixtures/base.fixture.ts    # Reusable auth fixture, Page Objects & storage teardown
-│   ├── pages/                      # Typed Page Objects (LoginPage, InventoryPage, CheckoutPage)
+│   ├── pages/                      # Typed Page Objects (Login, Inventory, Cart, Checkout)
 │   ├── api/health.client.ts        # Pre-flight API availability & latency check
 │   └── evals/test-quality.eval.ts  # Deterministic static auditor for AI-generated tests
 ├── tests/
 │   ├── seed.spec.ts                # Authenticated baseline seed for MCP agent exploration
-│   └── e2e/checkout.spec.ts        # Deterministic E2E suite (happy + negative + locked user)
+│   └── e2e/
+│       ├── checkout.spec.ts        # Checkout happy path, postal validation & locked user
+│       ├── catalog-and-cart.spec.ts # Numeric sorting, cart mutations & subtotal + tax math
+│       └── auth-security.spec.ts   # Direct-route protection, invalid login & logout revocation
 ├── scripts/
 │   └── mock-logs-mcp.ts            # Zero-dependency JSON-RPC 2.0 Read-Only MCP server
 └── .github/workflows/
     ├── ci-deterministic.yml        # PR quality gate (0 LLM calls, uploads traces & JUnit)
     └── agent-triage-heal.yml       # Triggered only on CI failure via workflow_run
 ```
+
+---
+
+## Real-World Test Scenarios & Coverage Matrix
+
+The harness is actively exercised against **10 real-world e-commerce test cases** (`4 spec files`, running in parallel in **~7s** with **0 LLM calls** in CI):
+
+| ID | Suite / Tags | Real-World Scenario | Business Risk Covered | Key Assertions | Spec File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-01` | `@seed` | Pre-flight health check & authenticated seed | Infra availability & agent baseline | `HealthClient.assertHealthy()` HTTP 200 + `/inventory.html` loaded | `tests/seed.spec.ts` |
+| `TC-02` | `@e2e @smoke` | Single-item checkout happy path | Core revenue funnel | Cart badge `1`, overview total visible, `'Thank you for your order!'`, cart cleared | `tests/e2e/checkout.spec.ts` |
+| `TC-03` | `@e2e @regression` | Missing postal code blocks checkout | Form validation & state retention | Stays on Step One, `'Error: Postal Code is required'`, cart count preserved | `tests/e2e/checkout.spec.ts` |
+| `TC-04` | `@e2e @regression` | Locked-out user blocked at login | Account lockout policy | `'Sorry, this user has been locked out.'`, no redirect to `/inventory.html` | `tests/e2e/checkout.spec.ts` |
+| `TC-05` | `@e2e @regression` | Numeric price sorting (`lohi` & `hilo`) | Catalog pricing accuracy | Strictly ascending and descending float comparison (prevents string-sort bugs) | `tests/e2e/catalog-and-cart.spec.ts` |
+| `TC-06` | `@e2e @regression` | Alphabetical product sorting (`za`) | Catalog discovery UX | `localeCompare` descending name order across all catalog items | `tests/e2e/catalog-and-cart.spec.ts` |
+| `TC-07` | `@e2e @smoke` | Cart add/remove lifecycle + multi-item financial math | Cart mutation & billing accuracy | Remove item, continue shopping, re-add; exact `subtotal ($45.98) + tax === total` | `tests/e2e/catalog-and-cart.spec.ts` |
+| `TC-08` | `@e2e @security` | Direct unauthenticated navigation to `/inventory.html` | Route access control | Redirected to `/` with explicit login-required error banner | `tests/e2e/auth-security.spec.ts` |
+| `TC-09` | `@e2e @security` | Invalid password rejected | Auth boundary | Explicit `'Username and password do not match'` banner, no session created | `tests/e2e/auth-security.spec.ts` |
+| `TC-10` | `@e2e @security` | Logout revokes session & blocks re-entry | Session invalidation | Logout via menu → direct `/inventory.html` blocked with access-denied error | `tests/e2e/auth-security.spec.ts` |
+
+---
+
+## Real-World End-to-End Walkthrough (How the Harness Runs in Practice)
+
+Here is how a real feature — **Catalog Sorting, Cart Financial Math & Route Security** — moved through the harness from requirement to green CI:
+
+1. **Plan (`Planner Agent` → `specs/catalog-cart-security.plan.md`):**
+   - Started from `tests/seed.spec.ts` and mapped business risks (numeric price sorting, multi-item `subtotal + tax = total` math, and unauthenticated route access) into concrete, verifiable scenarios.
+2. **Generate (`Generator Agent` → `src/pages/` + `tests/e2e/`):**
+   - Extended `InventoryPage.ts` and `CheckoutPage.ts`, created `CartPage.ts`, registered `cartPage` in `src/fixtures/base.fixture.ts`, and generated `catalog-and-cart.spec.ts` and `auth-security.spec.ts` with zero raw locators in specs.
+3. **Deterministic Quality Gate (`npm run check:all` — 0 LLM Calls):**
+   - `npm run typecheck` → `0` TypeScript errors.
+   - `npm run lint` → `0` `eslint-plugin-playwright` errors.
+   - `npm run eval:tests` → `PASS — Audited 4 spec file(s) with 0 AI-antipattern violations.`
+   - `npm test` → `10 passed (7.3s)` across 8 parallel Chromium workers, generating `playwright-report/` and `test-results/junit.xml`.
+4. **Event-Driven Failure Path (Only When CI Fails):**
+   - If a frontend PR renames `data-test="product-sort-container"`, `ci-deterministic.yml` uploads `junit.xml` + `trace.zip` and triggers `agent-triage-heal.yml`.
+   - **Triage** queries `scripts/mock-logs-mcp.ts` (`get_service_health` = `HEALTHY`, `0%` 5xx), confirms the failure is `UI_SELECTOR_DRIFT` (not a `PRODUCT_BUG`), and hands off to **Healer**.
+   - **Healer** updates **only** `InventoryPage.ts`, appends the lesson to `PATTERNS.md`, proves `npm run check:all` exits `0`, and opens a PR for human QA approval.
+
+---
+
+## Adapting to Your Own Production Web App
+
+1. **Point at your SUT:** Copy `.env.example` to `.env` and set `BASE_URL`, `API_HEALTH_URL`, and staging test credentials (or configure GitHub Actions repository variables/secrets).
+2. **Update `PROJECT-PROFILE.md`:** Document your environments, user roles, and P0/P1 business journeys.
+3. **Model your screens:** Replace `src/pages/*.ts` with your app's typed Page Objects and update `tests/seed.spec.ts` so Playwright MCP starts authenticated on your app's home route.
+4. **Connect real observability MCP:** Replace `scripts/mock-logs-mcp.ts` in `mcp.json` with your read-only Datadog, Sentry, Grafana Loki, or CloudWatch MCP server so Triage correlates real production/staging logs during CI failures.
 
 ---
 

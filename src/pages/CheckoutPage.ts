@@ -6,6 +6,12 @@ export interface ShippingDetails {
   postalCode: string;
 }
 
+export interface OrderTotals {
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
 export class CheckoutPage {
   private readonly page: Page;
   private readonly checkoutButton: Locator;
@@ -16,6 +22,8 @@ export class CheckoutPage {
   private readonly finishButton: Locator;
   private readonly completeHeader: Locator;
   private readonly errorBanner: Locator;
+  private readonly subtotalLabel: Locator;
+  private readonly taxLabel: Locator;
   private readonly summaryTotal: Locator;
 
   constructor(page: Page) {
@@ -28,6 +36,8 @@ export class CheckoutPage {
     this.finishButton = page.getByRole('button', { name: 'Finish' });
     this.completeHeader = page.getByTestId('complete-header');
     this.errorBanner = page.getByTestId('error');
+    this.subtotalLabel = page.getByTestId('subtotal-label');
+    this.taxLabel = page.getByTestId('tax-label');
     this.summaryTotal = page.getByTestId('total-label');
   }
 
@@ -54,6 +64,25 @@ export class CheckoutPage {
     await expect(this.page).toHaveURL(/checkout-step-two\.html/);
     await expect(this.page.getByText(itemName, { exact: true })).toBeVisible();
     await expect(this.summaryTotal).toContainText('Total:');
+  }
+
+  async getOrderTotals(): Promise<OrderTotals> {
+    const parseAmount = (raw: string | null): number => {
+      const match = (raw ?? '').match(/([0-9]+\.[0-9]{2})/);
+      return match ? Number.parseFloat(match[1]) : Number.NaN;
+    };
+
+    const [subtotalText, taxText, totalText] = await Promise.all([
+      this.subtotalLabel.textContent(),
+      this.taxLabel.textContent(),
+      this.summaryTotal.textContent(),
+    ]);
+
+    return {
+      subtotal: parseAmount(subtotalText),
+      tax: parseAmount(taxText),
+      total: parseAmount(totalText),
+    };
   }
 
   async finishOrder(): Promise<void> {

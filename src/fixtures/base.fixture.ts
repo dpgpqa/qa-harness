@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { HealthClient } from '../api/health.client.js';
+import { CartPage } from '../pages/CartPage.js';
 import { CheckoutPage } from '../pages/CheckoutPage.js';
 import { InventoryPage } from '../pages/InventoryPage.js';
 import { LoginPage } from '../pages/LoginPage.js';
@@ -7,6 +8,7 @@ import { LoginPage } from '../pages/LoginPage.js';
 export interface QaHarnessFixtures {
   loginPage: LoginPage;
   inventoryPage: InventoryPage;
+  cartPage: CartPage;
   checkoutPage: CheckoutPage;
   healthClient: HealthClient;
   authenticatedPage: Page;
@@ -22,6 +24,10 @@ export const test = base.extend<QaHarnessFixtures>({
 
   inventoryPage: async ({ page }, use) => {
     await use(new InventoryPage(page));
+  },
+
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
   },
 
   checkoutPage: async ({ page }, use) => {
@@ -43,7 +49,6 @@ export const test = base.extend<QaHarnessFixtures>({
 
     await use(page);
 
-    // Deterministic teardown: reset browser storage if page is still open
     if (!page.isClosed()) {
       await page.evaluate(() => {
         window.localStorage.clear();
