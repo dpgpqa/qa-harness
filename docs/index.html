@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>qa-harness — Live E2E Demo &amp; Architecture Showcase</title>
+    <style>
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --border: rgba(148, 163, 184, 0.2);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --green: #10b981;
+        --blue: #38bdf8;
+        --purple: #a78bfa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 32px 20px 64px;
+      }
+      .container {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      .subtitle {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: #1e293b;
+        border: 1px solid var(--border);
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .btn:hover {
+        border-color: var(--blue);
+      }
+      .video-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      video {
+        width: 100%;
+        border-radius: 12px;
+        display: block;
+        background: #000;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        margin-top: 22px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+      }
+      .kpi .label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .kpi .value {
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 6px;
+      }
+      .green {
+        color: var(--green);
+      }
+      .blue {
+        color: var(--blue);
+      }
+      .purple {
+        color: var(--purple);
+      }
+      .steps {
+        margin-top: 22px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px 24px;
+      }
+      .steps h2 {
+        margin: 0 0 12px;
+        font-size: 17px;
+      }
+      .steps ol {
+        margin: 0;
+        padding-left: 20px;
+        color: #cbd5e1;
+        line-height: 1.7;
+        font-size: 14.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>qa-harness — Live E2E Demo</h1>
+          <p class="subtitle">
+            95% Deterministic Playwright CI/CD · 5% Event-Driven Multi-Agent Orchestration via MCP
+          </p>
+        </div>
+        <a class="btn" href="https://github.com/dpgpqa/qa-harness">View Repository on GitHub →</a>
+      </header>
+
+      <section class="video-card">
+        <video
+          controls
+          autoplay
+          loop
+          muted
+          playsinline
+          poster="demo/qa-harness-demo-preview.png"
+        >
+          <source src="demo/qa-harness-demo.webm" type="video/webm" />
+          Your browser does not support HTML5 video.
+          <a href="demo/qa-harness-demo.webm">Download demo video</a>.
+        </video>
+      </section>
+
+      <section class="kpis">
+        <div class="kpi">
+          <div class="label">CI Hot Path</div>
+          <div class="value green">10/10 PASS (0 LLM)</div>
+        </div>
+        <div class="kpi">
+          <div class="label">AI Quality Eval</div>
+          <div class="value blue">0 Violations</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Agentic Triage</div>
+          <div class="value purple">Event-Driven Only</div>
+        </div>
+        <div class="kpi">
+          <div class="label">SUT Adaptability</div>
+          <div class="value">100% Parameterized</div>
+        </div>
+      </section>
+
+      <section class="steps">
+        <h2>What You Are Watching in This Real Recording (1280×720)</h2>
+        <ol>
+          <li><strong>Step 1 — Seed &amp; Login:</strong> Authenticates <code>standard_user</code> via typed <code>LoginPage</code> + web-first assertions.</li>
+          <li><strong>Step 2 — Numeric Price Sorting:</strong> Verifies true floating-point price sorting (<code>$7.99 → $49.99</code>), not string order.</li>
+          <li><strong>Step 3 — Cart Lifecycle:</strong> Adds 2 items, removes 1 on <code>CartPage</code>, returns to catalog, and adds a replacement item.</li>
+          <li><strong>Step 4 — Financial Integrity &amp; Checkout:</strong> Asserts exact <code>Subtotal ($45.98) + Tax ($3.68) = Total ($49.66)</code> and order confirmation.</li>
+          <li><strong>Step 5 — Session Security:</strong> Logs out via menu and proves direct navigation to <code>/inventory.html</code> is blocked.</li>
+        </ol>
+      </section>
+    </div>
+  </body>
+</html>

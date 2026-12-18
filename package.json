@@ -16,6 +16,7 @@
     "lint:fix": "eslint . --fix",
     "eval:tests": "tsx src/evals/test-quality.eval.ts",
     "mcp:logs": "tsx scripts/mock-logs-mcp.ts",
+    "demo:record": "tsx scripts/record-demo.ts",
     "check:all": "npm run typecheck && npm run lint && npm run eval:tests && npm test"
   },
   "keywords": [

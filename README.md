@@ -1,6 +1,7 @@
 # qa-harness
 
 [![CI Deterministic](https://github.com/dpgpqa/qa-harness/actions/workflows/ci-deterministic.yml/badge.svg)](https://github.com/dpgpqa/qa-harness/actions/workflows/ci-deterministic.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Watch_HD_Video-10B981?logo=playwright&logoColor=white)](https://dpgpqa.github.io/qa-harness/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Playwright](https://img.shields.io/badge/Playwright-E2E%20%2B%20API-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
 [![MCP](https://img.shields.io/badge/MCP-Multi--Agent%20Orchestration-6D28D9)](https://modelcontextprotocol.io/)
@@ -11,6 +12,21 @@ A production-grade, **adaptable** reference architecture for **Harness-First QA 
 > **Applied to a Real Live Web Application:** This repository is not a theoretical template — it is actively running against a **real live e-commerce application** (`https://www.saucedemo.com`) with **10 deterministic E2E + security + financial-integrity tests**, strict static AI-quality evals, and CI/CD verification, while remaining **100% parameterized and adaptable** to any other web product (SaaS, fintech, marketplaces, or internal portals).
 
 > **Core Principle:** Agents plan, explore, and diagnose. Deterministic code executes, asserts, and gates. No test is ever accepted because an LLM claims it passed — only real exit codes (`0`), strict assertions, ESLint, and automated quality evals are authoritative.
+
+---
+
+## Live Demo Video (Real Execution)
+
+[![qa-harness Live E2E Demo — Click to Watch HD Video](docs/demo/qa-harness-demo-preview.png)](https://dpgpqa.github.io/qa-harness/)
+
+> **▶ [Watch the interactive 1280×720 HD Demo Video on GitHub Pages](https://dpgpqa.github.io/qa-harness/)** · Or download the raw recording at [`docs/demo/qa-harness-demo.webm`](docs/demo/qa-harness-demo.webm) · Re-record locally anytime with `npm run demo:record`.
+
+The demo walks through **5 real-world capabilities** in real time with a live HUD overlay:
+1. **Seed & Login** via typed `LoginPage` Page Object.
+2. **Numeric Catalog Sorting** (`$7.99 → $49.99` floating-point verification).
+3. **Cart Mutation Lifecycle** (add 2 items, remove 1, continue shopping, add replacement).
+4. **Checkout & Exact Financial Math** (`Subtotal $45.98 + Tax $3.68 = Total $49.66` + order completion).
+5. **Logout & Route Protection Security** (blocks direct unauthenticated access to `/inventory.html`).
 
 ---
 
