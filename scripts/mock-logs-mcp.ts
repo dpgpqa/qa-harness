@@ -105,7 +105,7 @@ function handleRequest(req: JsonRpcRequest): void {
           protocolVersion: '2024-11-05',
           capabilities: { tools: {} },
           serverInfo: {
-            name: 'senior-qa-harness-logs-readonly',
+            name: 'qa-harness-logs-readonly',
             version: '1.0.0',
           },
         },

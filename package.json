@@ -1,5 +1,5 @@
 {
-  "name": "senior-qa-harness",
+  "name": "qa-harness",
   "version": "1.0.0",
   "description": "Hybrid QA Harness Architecture: 95% deterministic Playwright CI/CD + 5% event-driven multi-agent orchestration via MCP",
   "type": "module",

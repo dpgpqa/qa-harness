@@ -1,11 +1,14 @@
-# senior-qa-harness
+# qa-harness
 
+[![CI Deterministic](https://github.com/dpgpqa/qa-harness/actions/workflows/ci-deterministic.yml/badge.svg)](https://github.com/dpgpqa/qa-harness/actions/workflows/ci-deterministic.yml)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Playwright](https://img.shields.io/badge/Playwright-E2E%20%2B%20API-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
 [![MCP](https://img.shields.io/badge/MCP-Multi--Agent%20Orchestration-6D28D9)](https://modelcontextprotocol.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A production-grade reference architecture for **Harness-First QA Engineering**: **95% fast, deterministic Playwright CI/CD execution** paired with **5% event-driven multi-agent orchestration via MCP** (planning, test generation, root-cause triage, and controlled Human-in-the-Loop self-healing).
+A production-grade, **adaptable** reference architecture for **Harness-First QA Engineering**: **95% fast, deterministic Playwright CI/CD execution** paired with **5% event-driven multi-agent orchestration via MCP** (planning, test generation, root-cause triage, and controlled Human-in-the-Loop self-healing).
+
+> **Applied to a Real Live Web Application:** This repository is not a theoretical template — it is actively running against a **real live e-commerce application** (`https://www.saucedemo.com`) with **10 deterministic E2E + security + financial-integrity tests**, strict static AI-quality evals, and CI/CD verification, while remaining **100% parameterized and adaptable** to any other web product (SaaS, fintech, marketplaces, or internal portals).
 
 > **Core Principle:** Agents plan, explore, and diagnose. Deterministic code executes, asserts, and gates. No test is ever accepted because an LLM claims it passed — only real exit codes (`0`), strict assertions, ESLint, and automated quality evals are authoritative.
 
@@ -19,7 +22,7 @@ Pure "AI agent testing" (running an LLM in the browser on every PR) fails in pro
 3. **Assertion Erosion:** Unconstrained self-healing agents often weaken or delete `expect()` calls to make CI green.
 4. **No Institutional Memory:** Without persistent governance, agents repeat the same brittle selector mistakes.
 
-**`senior-qa-harness` solves this** by keeping the CI hot path **100% deterministic (0 LLM calls)** and triggering specialized, contract-bound agents **only on specific lifecycle events** (new feature story or CI failure), gated by `AGENTS.md`, `PATTERNS.md`, ESLint, and `src/evals/test-quality.eval.ts`.
+**`qa-harness` solves this** by keeping the CI hot path **100% deterministic (0 LLM calls)** and triggering specialized, contract-bound agents **only on specific lifecycle events** (new feature story or CI failure), gated by `AGENTS.md`, `PATTERNS.md`, ESLint, and `src/evals/test-quality.eval.ts`.
 
 ---
 
@@ -71,7 +74,7 @@ Each agent operates under a strict contract in `.agents/` with explicit read/wri
 ## Project Layout
 
 ```text
-senior-qa-harness/
+qa-harness/
 ├── AGENTS.md                       # Master runbook, locator hierarchy & HITL guardrails
 ├── PROJECT-PROFILE.md              # SUT architecture, environments, roles & critical journeys
 ├── PATTERNS.md                     # Persistent QA memory of quirks, drift & known failures
@@ -142,11 +145,26 @@ Here is how a real feature — **Catalog Sorting, Cart Financial Math & Route Se
 
 ---
 
-## Adapting to Your Own Production Web App
+## Continuous Self-Improvement Loop (Implemented Now vs. Roadmap)
+
+A core goal of `qa-harness` is **compounding reliability** — the harness gets stronger every time a failure occurs instead of repeating the same bugs:
+
+| Capability | Current Status | How It Works |
+| :--- | :--- | :--- |
+| **Institutional Memory (`PATTERNS.md`)** | **Live now** | Every selector drift, flaky infra quirk, and product bug signature is recorded so Planner, Generator, Triage, and Healer never repeat past mistakes. |
+| **Deterministic AI Quality Gate (`npm run eval:tests` + ESLint)** | **Live now** | Automatically blocks LLM antipatterns (`waitForTimeout`, `.only`, brittle XPaths, missing assertions, raw `@playwright/test` imports in E2E) on every PR. |
+| **Event-Driven Triage & Healing Contracts + CI Workflow** | **Live now (Hook-ready)** | `.github/workflows/agent-triage-heal.yml` triggers only on `ci-deterministic.yml` failures, downloads traces/JUnit XML, and enforces the `.agents/triage.agent.md` → `.agents/healer.agent.md` boundary. |
+| **Fully Autonomous LLM Execution & Auto-PR in CI** | **Next Phase (Plug-in Ready)** | Connect an MCP-capable agent CLI (e.g. Claude Code / Gemini / GitHub Copilot CLI) + repository secret in `agent-triage-heal.yml` so Triage & Healer open verified Human-in-the-Loop PRs automatically without manual invocation. |
+
+---
+
+## Adapting to Any Other Web Use Case
+
+`qa-harness` is intentionally decoupled from the demo SUT so you can reuse the exact same harness across **e-commerce, SaaS dashboards, fintech/banking portals, or B2B admin apps**:
 
 1. **Point at your SUT:** Copy `.env.example` to `.env` and set `BASE_URL`, `API_HEALTH_URL`, and staging test credentials (or configure GitHub Actions repository variables/secrets).
 2. **Update `PROJECT-PROFILE.md`:** Document your environments, user roles, and P0/P1 business journeys.
-3. **Model your screens:** Replace `src/pages/*.ts` with your app's typed Page Objects and update `tests/seed.spec.ts` so Playwright MCP starts authenticated on your app's home route.
+3. **Model your screens:** Replace `src/pages/*.ts` with your app's typed Page Objects, add new plans under `specs/*.plan.md`, and update `tests/seed.spec.ts` so Playwright MCP starts authenticated on your app's home route.
 4. **Connect real observability MCP:** Replace `scripts/mock-logs-mcp.ts` in `mcp.json` with your read-only Datadog, Sentry, Grafana Loki, or CloudWatch MCP server so Triage correlates real production/staging logs during CI failures.
 
 ---
