@@ -15,18 +15,18 @@ A production-grade, **adaptable** reference architecture for **Harness-First QA 
 
 ---
 
-## Live Demo Video (Real Execution)
+## Live Multi-Agent Demo Video (Start to Finish)
 
-[![qa-harness Live E2E Demo — Click to Watch HD Video](docs/demo/qa-harness-demo-preview.png)](https://dpgpqa.github.io/qa-harness/)
+[![qa-harness Live Multi-Agent Demo — Click to Watch HD Video](docs/demo/qa-harness-demo-preview.png)](https://dpgpqa.github.io/qa-harness/)
 
-> **▶ [Watch the interactive 1280×720 HD Demo Video on GitHub Pages](https://dpgpqa.github.io/qa-harness/)** · Or download the raw recording at [`docs/demo/qa-harness-demo.webm`](docs/demo/qa-harness-demo.webm) · Re-record locally anytime with `npm run demo:record`.
+> **▶ [Watch the 1280×720 HD End-to-End Multi-Agent Demo on GitHub Pages](https://dpgpqa.github.io/qa-harness/)** · Raw recording: [`docs/demo/qa-harness-demo.webm`](docs/demo/qa-harness-demo.webm) · Re-generate with real live outputs anytime via `npm run demo:record`.
 
-The demo walks through **5 real-world capabilities** in real time with a live HUD overlay:
-1. **Seed & Login** via typed `LoginPage` Page Object.
-2. **Numeric Catalog Sorting** (`$7.99 → $49.99` floating-point verification).
-3. **Cart Mutation Lifecycle** (add 2 items, remove 1, continue shopping, add replacement).
-4. **Checkout & Exact Financial Math** (`Subtotal $45.98 + Tax $3.68 = Total $49.66` + order completion).
-5. **Logout & Route Protection Security** (blocks direct unauthenticated access to `/inventory.html`).
+This split-screen demo captures **real Playwright browser screenshots, real `eval:tests` output, and real JSON-RPC telemetry from `scripts/mock-logs-mcp.ts`** to walk through all **4 agents from start to finish**:
+1. **Planner Agent (`.agents/planner.agent.md`):** Explores live SauceDemo from `tests/seed.spec.ts` via Playwright MCP and writes `specs/catalog-cart-security.plan.md` (zero `.spec.ts` written).
+2. **Generator Agent (`.agents/generator.agent.md`):** Builds typed Page Objects & deterministic specs and proves `typecheck`, `lint`, `eval:tests` (`0 violations`), and `playwright test` (`Subtotal $45.98 + Tax $3.68 = Total $49.66`).
+3. **CI Deterministic Failure (95% Hot Path):** Simulated frontend PR renames a cart selector → `ci-deterministic.yml` fails with 0 LLM calls, uploads `junit.xml` + `trace.zip`, and fires `workflow_run`.
+4. **Triage Agent (`.agents/triage.agent.md`, Read-Only):** Queries `scripts/mock-logs-mcp.ts` (`get_service_health` → `HEALTHY`, `0% 5xx`), rules out `PRODUCT_BUG` and infra flake, and classifies `UI_SELECTOR_DRIFT`.
+5. **Healer Agent (`.agents/healer.agent.md`, HITL PR):** Patches *only* `src/pages/InventoryPage.ts` (never touches assertions), records the lesson in `PATTERNS.md`, re-verifies `npm run check:all` (`exit code 0`), and opens a Human-in-the-Loop PR.
 
 ---
 

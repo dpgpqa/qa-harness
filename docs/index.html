@@ -174,13 +174,13 @@
       </section>
 
       <section class="steps">
-        <h2>What You Are Watching in This Real Recording (1280×720)</h2>
+        <h2>End-to-End Multi-Agent Walkthrough Shown in This Video (1280×720)</h2>
         <ol>
-          <li><strong>Step 1 — Seed &amp; Login:</strong> Authenticates <code>standard_user</code> via typed <code>LoginPage</code> + web-first assertions.</li>
-          <li><strong>Step 2 — Numeric Price Sorting:</strong> Verifies true floating-point price sorting (<code>$7.99 → $49.99</code>), not string order.</li>
-          <li><strong>Step 3 — Cart Lifecycle:</strong> Adds 2 items, removes 1 on <code>CartPage</code>, returns to catalog, and adds a replacement item.</li>
-          <li><strong>Step 4 — Financial Integrity &amp; Checkout:</strong> Asserts exact <code>Subtotal ($45.98) + Tax ($3.68) = Total ($49.66)</code> and order confirmation.</li>
-          <li><strong>Step 5 — Session Security:</strong> Logs out via menu and proves direct navigation to <code>/inventory.html</code> is blocked.</li>
+          <li><strong>Phase 1 — Planner Agent (<code>.agents/planner.agent.md</code>):</strong> Bootstraps from <code>tests/seed.spec.ts</code>, inspects live SauceDemo via Playwright MCP, and generates <code>specs/catalog-cart-security.plan.md</code> without writing test code.</li>
+          <li><strong>Phase 2 — Generator Agent (<code>.agents/generator.agent.md</code>):</strong> Builds typed Page Objects (<code>CartPage</code>, <code>InventoryPage</code>, <code>CheckoutPage</code>), generates deterministic E2E specs, and passes <code>typecheck</code> + <code>lint</code> + <code>eval:tests</code> + <code>playwright test</code> (<code>Subtotal $45.98 + Tax $3.68 = Total $49.66</code>).</li>
+          <li><strong>Phase 3 — CI Deterministic Hot Path Failure (95%):</strong> A frontend PR renames <code>shopping-cart-link</code> → <code>cart-nav-btn</code>; <code>ci-deterministic.yml</code> fails with 0 LLM calls, uploads <code>junit.xml</code> + <code>trace.zip</code>, and fires <code>workflow_run</code>.</li>
+          <li><strong>Phase 4 — Triage Agent (<code>.agents/triage.agent.md</code>, Read-Only):</strong> Queries live JSON-RPC telemetry from <code>scripts/mock-logs-mcp.ts</code> (<code>HEALTHY</code>, <code>0% 5xx</code>), rules out <code>PRODUCT_BUG</code> &amp; infra flake, and classifies <code>UI_SELECTOR_DRIFT</code>.</li>
+          <li><strong>Phase 5 — Healer Agent (<code>.agents/healer.agent.md</code>, HITL PR):</strong> Patches <em>only</em> the broken selector in <code>InventoryPage.ts</code> (0 assertions modified), updates <code>PATTERNS.md</code>, proves <code>npm run check:all</code> exits <code>0</code>, and opens a Human-in-the-Loop PR.</li>
         </ol>
       </section>
     </div>
